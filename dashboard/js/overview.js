@@ -142,12 +142,12 @@ function formatTime(timestamp) {
     return `${hours}:${minutes}`;
 }
 
-function handleRealtimeData(data) {
-    const cpuData = data.realtime?.cpu?.cpu;
-    const memory = data.realtime?.memory;
-    const interfaces = data.realtime?.interfaces;
-
-    if (!cpuData) return;
+// Feeds one reporting.realtime tick into the CPU, RAM, network, and disk
+// I/O cards. Call once per tick: every call adds a point to the sparklines.
+function sampleRealtimeMetrics(data) {
+    const cpuData = data.realtime.cpu.cpu;
+    const memory = data.realtime.memory;
+    const interfaces = data.realtime.interfaces;
 
     let usage = cpuData.usage;
     let temp = cpuData.temp;
@@ -251,6 +251,20 @@ function handleRealtimeData(data) {
             buffers.diskRead.map(s => s.value),
             buffers.diskWrite.map(s => s.value)
         );
+    }
+}
+
+let lastRealtime = null;
+
+function handleRealtimeData(data) {
+    if (!data.realtime?.cpu?.cpu) return;
+
+    // This runs on every WebSocket message, while latestData keeps the same
+    // realtime object until the next tick replaces it — only a new object
+    // is a new sample.
+    if (data.realtime !== lastRealtime) {
+        lastRealtime = data.realtime;
+        sampleRealtimeMetrics(data);
     }
 
     if (data.disks) {
