@@ -11,6 +11,7 @@ with open ("/config/config.yml", "r") as f:
 
 API_KEY = os.environ.get("TRUENAS_API_KEY", "")
 TRUENAS_IP = os.environ.get("TRUENAS_IP", "")
+GPU_EXPORTER_URL = os.environ.get("GPU_EXPORTER_URL", "")
 
 if not API_KEY:
     print("ERROR: TRUENAS_API_KEY not set in .env")
@@ -22,11 +23,12 @@ if not TRUENAS_IP:
 
 # Main func
 async def main():
-    poller = Poller(API_KEY, config)
+    poller = Poller(API_KEY, config, GPU_EXPORTER_URL)
     bridge = Bridge(poller, config)
 
     await asyncio.gather(
         poller.start(),
+        poller.update_gpu_loop(),
         bridge.start()
     )
 

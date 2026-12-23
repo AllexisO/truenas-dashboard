@@ -1186,6 +1186,20 @@ html[data-sidebar="collapsed"] .sidebar-footer {
     border-color: var(--accent);
 }
 
+[data-metric="power"] .ring-chart-progress,
+[data-metric="power"] .sparkline-line {
+    stroke: var(--text-dim);
+}
+
+[data-metric="power"] .sparkline-stop-top,
+[data-metric="power"] .sparkline-stop-bottom {
+    stop-color: var(--text-dim);
+}
+
+[data-metric="power"] .sparkline-dot {
+    border-color: var(--text-dim);
+}
+
 [data-metric="rx"] .network-direction-icon {
     color: var(--rx-network-color);
 }
@@ -2042,6 +2056,69 @@ html[data-sidebar="collapsed"] .sidebar-footer {
 
 .ram-footer-size {
     color: var(--text-muted);
+}
+
+/* - GPU Panel - */
+
+.gpu-panel {
+    flex: none;
+    min-height: 0;
+}
+
+.gpu-panel[hidden],
+.gpu-panel.offline .gpu-metrics,
+.gpu-panel.offline .gpu-model,
+.gpu-panel:not(.offline) .gpu-offline-text {
+    display: none;
+}
+
+.gpu-panel.offline .summary-card-icon {
+    background: var(--ring-track);
+    color: var(--text-muted);
+}
+
+.gpu-model,
+.gpu-offline-text {
+    margin-left: auto;
+    font-size: 13px;
+    text-align: right;
+    color: var(--text-muted);
+}
+
+.gpu-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.gpu-metric {
+    flex: 1 1 calc((100% - 72px) / 4);
+    min-width: 0;
+}
+
+.gpu-metric .ram-stat-row {
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.gpu-metric[data-metric="ram"] .sparkline-dot {
+    border-color: var(--ram-color);
+}
+
+@media (max-width: 1200px) {
+    .gpu-metric {
+        flex-basis: calc((100% - 24px) / 2);
+    }
+}
+
+@media (max-width: 640px) {
+    .gpu-metric {
+        flex-basis: 100%;
+    }
+
+    .gpu-panel .summary-card-header {
+        flex-wrap: wrap;
+    }
 }
 
 /* - Network Card - */
