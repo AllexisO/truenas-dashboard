@@ -515,13 +515,45 @@ class Poller:
             try:
                 await asyncio.gather(
                     self.connect(),
-                    self.update_processes_loop()
+                    self.update_processes_loop(),
+                    self.update_uptime_loop()
                 )
             except Exception as error:
                 print(f"Connection lost: {error}, reconnecting in 5s ...", flush=True)
                 await asyncio.sleep(5)
-    
+
     async def update_processes_loop(self):
         while True:
             await self.fetch_processes()
             await asyncio.sleep(10)
+
+    # Refreshes system.info (uptime, version) on its own dedicated
+    # connection every 2s, matching reporting.realtime's cadence — a
+    # single long-lived connection, not a reconnect-per-cycle like
+    # fetch_periodic_data(), since this runs far more often.
+    async def update_uptime_loop(self):
+        async with websockets.unix_connect(
+            "/run/middleware/middlewared.sock", uri=uri
+        ) as ws:
+            await ws.send(json.dumps({
+                "id": "1", "msg": "connect",
+                "version": "1", "support": ["1"]
+            }))
+            await ws.recv()
+
+            await ws.send(json.dumps({
+                "id": "2", "msg": "method",
+                "method": "auth.login_with_api_key",
+                "params": [self.api_key]
+            }))
+            await ws.recv()
+
+            while True:
+                await ws.send(json.dumps({
+                    "id": "3", "msg": "method",
+                    "method": "system.info", "params": []
+                }))
+                response = json.loads(await ws.recv())
+                self._set("system", response.get("result", []))
+                await self.broadcast()
+                await asyncio.sleep(2)

@@ -407,6 +407,237 @@
         "value": "#fffaf3",
         "createdAt": "2026-09-10T22:38:41.104Z",
         "reason": "user confirmed: second color of the dual-tone preset swatch pairs, matches the 31-preset accent picker feature"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#42d674",
+        "createdAt": "2026-09-18T17:36:49.715Z",
+        "reason": "Pistachio dream accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#e3f0a3",
+        "createdAt": "2026-09-18T17:36:50.260Z",
+        "reason": "Pistachio dream accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#e65447",
+        "createdAt": "2026-09-18T18:48:26.614Z",
+        "reason": "Guava accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ffb578",
+        "createdAt": "2026-09-18T18:48:27.165Z",
+        "reason": "Guava accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#4272ff",
+        "createdAt": "2026-09-18T18:54:01.590Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#42eaff",
+        "createdAt": "2026-09-18T18:54:02.114Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ffbf00",
+        "createdAt": "2026-09-18T18:54:02.940Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#007eff",
+        "createdAt": "2026-09-18T18:54:03.565Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ff69b4",
+        "createdAt": "2026-09-18T18:54:04.177Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#00f0ff",
+        "createdAt": "2026-09-18T18:54:04.741Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#b7410e",
+        "createdAt": "2026-09-18T18:54:05.269Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ffce1b",
+        "createdAt": "2026-09-18T18:54:05.840Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#dfff00",
+        "createdAt": "2026-09-18T18:54:06.392Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#000000",
+        "createdAt": "2026-09-18T18:54:06.904Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#00aeff",
+        "createdAt": "2026-09-18T19:07:03.203Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#00ff52",
+        "createdAt": "2026-09-18T19:07:03.879Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ff4d4d",
+        "createdAt": "2026-09-18T19:07:04.382Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#4dffbc",
+        "createdAt": "2026-09-18T19:07:04.890Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#fd3db5",
+        "createdAt": "2026-09-18T19:07:05.460Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#8c1946",
+        "createdAt": "2026-09-18T19:07:05.961Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#bf00ff",
+        "createdAt": "2026-09-18T19:07:06.534Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#2b2b2b",
+        "createdAt": "2026-09-18T19:07:07.072Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#e35336",
+        "createdAt": "2026-09-18T21:31:31.753Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#272757",
+        "createdAt": "2026-09-18T21:31:32.332Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ffc107",
+        "createdAt": "2026-09-18T21:31:32.877Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#895129",
+        "createdAt": "2026-09-18T21:31:33.415Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#a35e47",
+        "createdAt": "2026-09-18T21:31:33.971Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#d47e30",
+        "createdAt": "2026-09-18T21:31:34.529Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#6d3b07",
+        "createdAt": "2026-09-18T21:31:35.081Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#85d1db",
+        "createdAt": "2026-09-18T21:31:35.619Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#b6f2d1",
+        "createdAt": "2026-09-18T21:31:36.160Z",
+        "reason": "New accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "satoshi",
+        "createdAt": "2026-09-18T21:39:03.193Z",
+        "reason": "User-requested font swap from Figtree to self-hosted Satoshi"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "dashboard/css/style-updated.css"
+        ],
+        "createdAt": "2026-09-18T21:57:12.520Z",
+        "reason": "User-requested animated shimmer effect on .sidebar-brand-name, palette-reactive via accent/accent-2"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#7c3aed",
+        "createdAt": "2026-09-21T12:48:58.147Z",
+        "reason": "Violet Bloom accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#9d4edd",
+        "createdAt": "2026-09-21T12:48:58.692Z",
+        "reason": "Violet Bloom accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#312e81",
+        "createdAt": "2026-09-21T12:48:59.226Z",
+        "reason": "Violet Bloom accent preset chip swatch color"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#8b5cf6",
+        "createdAt": "2026-09-21T13:24:38.150Z",
+        "reason": "Violet Bloom accent preset chip swatch color (corrected: dark page bg + small violet accent)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#0d0d10",
+        "createdAt": "2026-09-21T13:24:38.676Z",
+        "reason": "Violet Bloom accent preset chip swatch color (corrected: dark page bg + small violet accent)"
       }
     ]
   }
