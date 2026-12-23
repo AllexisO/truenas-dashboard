@@ -195,6 +195,7 @@ function connect() {
         if (typeof updateRam === 'function') updateRam(latestData);
         if (typeof updateNetwork === 'function') updateNetwork(latestData);
         if (typeof updateDisks === 'function') updateDisks(latestData);
+        if (typeof updateGpu === 'function') updateGpu(latestData);
         if (typeof buildPoolsSidebar === 'function') buildPoolsSidebar(latestData);
 
         console.log(latestData);

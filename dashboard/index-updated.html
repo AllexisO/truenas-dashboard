@@ -661,6 +661,185 @@
                     </article>
                 </section>
 
+                <!-- GPU Panel: hidden until the bridge reports a GPU -->
+                <article class="summary-card gpu-panel" id="gpu-overview-panel" hidden>
+                    <header class="summary-card-header">
+                        <span class="summary-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 4v16"/>
+                                <rect x="2" y="6" width="20" height="11" rx="2"/>
+                                <circle cx="14.5" cy="11.5" r="2.8"/>
+                                <path d="M6 9.5v4M6 17v3M10 17v3"/>
+                            </svg>
+                        </span>
+                        <h2 class="summary-card-title">GPU</h2>
+                        <span class="gpu-model" id="gpu-model"></span>
+                        <span class="gpu-offline-text">No data. The VM may be powered off.</span>
+                    </header>
+
+                    <div class="gpu-metrics">
+                        <!-- GPU Load -->
+                        <div class="gpu-metric" data-metric="load">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-load-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-load-value">0</tspan><tspan class="ring-chart-unit">%</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Load</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Core</span>
+                                        <span class="ram-stat-value" id="gpu-clock-core">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Memory</span>
+                                        <span class="ram-stat-value" id="gpu-clock-memory">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-load" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-load)"/>
+                                    <path class="sparkline-line" id="gpu-load-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-load-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-load-dot"></div>
+                            </div>
+                        </div>
+
+                        <!-- GPU Temp -->
+                        <div class="gpu-metric" data-metric="temp">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-temp-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-temp-value">0</tspan><tspan class="ring-chart-unit">°</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Temp</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Fan</span>
+                                        <span class="ram-stat-value" id="gpu-fan">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Throttle</span>
+                                        <span class="ram-stat-value" id="gpu-throttle">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-temp" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-temp)"/>
+                                    <path class="sparkline-line" id="gpu-temp-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-temp-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-temp-dot"></div>
+                            </div>
+                        </div>
+
+                        <!-- GPU VRAM -->
+                        <div class="gpu-metric" data-metric="ram">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-vram-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-vram-value">0</tspan><tspan class="ring-chart-unit">%</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">VRAM</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Used</span>
+                                        <span class="ram-stat-value" id="gpu-vram-used">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Total</span>
+                                        <span class="ram-stat-value" id="gpu-vram-total">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-vram" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-vram)"/>
+                                    <path class="sparkline-line" id="gpu-vram-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-vram-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-vram-dot"></div>
+                            </div>
+                        </div>
+
+                        <!-- GPU Power -->
+                        <div class="gpu-metric" data-metric="power">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-power-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-power-value">0</tspan><tspan class="ring-chart-unit"> W</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Power</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Limit</span>
+                                        <span class="ram-stat-value" id="gpu-power-limit">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">State</span>
+                                        <span class="ram-stat-value" id="gpu-state">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-power" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-power)"/>
+                                    <path class="sparkline-line" id="gpu-power-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-power-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-power-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
                 <section class="panels">
                     <div class="panel panel-solo" id="pools-overview-panel">
                         <header class="summary-card-header">
@@ -767,6 +946,7 @@
     <script src="/js/widgets/topology-widget.js"></script>
     <script src="/js/widgets/services-widget.js"></script>
     <script src="/js/widgets/alerts-widget.js"></script>
+    <script src="/js/widgets/gpu-widget.js"></script>
     <script src="/js/overview.js"></script>
     <script src="/js/app.js"></script>
 </body>

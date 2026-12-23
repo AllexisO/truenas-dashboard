@@ -8,17 +8,41 @@ Broadcasts data to all connected WebSocket clients.
 
 import asyncio
 import json
+import re
 import subprocess
 import sys
+import aiohttp
 import docker
 import websockets
 
 uri = "ws://localhost/websocket"
 
+# How often nvidia_gpu_exporter is polled (same cadence as
+# reporting.realtime) and how long to wait for an answer
+GPU_POLL_INTERVAL = 2
+GPU_POLL_TIMEOUT = 2
+
+# Our field name -> nvidia_gpu_exporter metric. Units are kept as exported:
+# ratios are 0..1, memory is bytes, clocks are Hz.
+GPU_METRICS = {
+    "usage": "nvidia_smi_utilization_gpu_ratio",
+    "temp": "nvidia_smi_temperature_gpu",
+    "temp_slowdown": "nvidia_smi_temperature_threshold_slowdown_celsius",
+    "memory_used": "nvidia_smi_memory_used_bytes",
+    "memory_total": "nvidia_smi_memory_total_bytes",
+    "power": "nvidia_smi_power_draw_watts",
+    "power_limit": "nvidia_smi_enforced_power_limit_watts",
+    "fan": "nvidia_smi_fan_speed_ratio",
+    "clock_core": "nvidia_smi_clocks_current_graphics_clock_hz",
+    "clock_memory": "nvidia_smi_clocks_current_memory_clock_hz",
+    "pstate": "nvidia_smi_pstate",
+}
+
 class Poller:
-    def __init__(self, api_key, config):
+    def __init__(self, api_key, config, gpu_exporter_url=""):
         self.api_key = api_key
         self.config = config
+        self.gpu_exporter_url = gpu_exporter_url
         self.latest_data = {}
         self.dirty_keys = set()
         self.clients = set()
@@ -557,3 +581,57 @@ class Poller:
                 self._set("system", response.get("result", []))
                 await self.broadcast()
                 await asyncio.sleep(2)
+
+    # Turns the exporter's Prometheus text into a list of GPUs, one dict per
+    # uuid. A metric the card doesn't report is simply absent from its dict.
+    def parse_gpu_metrics(self, text):
+        fields = {metric: field for field, metric in GPU_METRICS.items()}
+        gpus = {}
+
+        for line in text.splitlines():
+            match = re.match(r"(nvidia_smi_\w+)\{(.*)\} (\S+)$", line)
+            if not match:
+                continue
+
+            metric, raw_labels, value = match.groups()
+            if metric != "nvidia_smi_gpu_info" and metric not in fields:
+                continue
+
+            labels = dict(re.findall(r'(\w+)="([^"]*)"', raw_labels))
+            gpu = gpus.setdefault(labels.get("uuid"), {})
+            if metric == "nvidia_smi_gpu_info":
+                gpu["name"] = labels.get("name")
+            else:
+                gpu[fields[metric]] = float(value)
+
+        return list(gpus.values())
+
+    # Polls nvidia_gpu_exporter running inside the VM that owns the GPU: a
+    # card passed through via vfio-pci is invisible to TrueNAS itself.
+    # Started from main.py rather than start(), so a powered-off VM and a
+    # middlewared reconnect can't affect each other.
+    async def update_gpu_loop(self):
+        if not self.gpu_exporter_url:
+            return
+
+        was_online = None
+        timeout = aiohttp.ClientTimeout(total=GPU_POLL_TIMEOUT)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            while True:
+                reason = "no GPU metrics in the response"
+                try:
+                    async with session.get(self.gpu_exporter_url) as response:
+                        response.raise_for_status()
+                        cards = self.parse_gpu_metrics(await response.text())
+                except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as error:
+                    cards = []
+                    reason = repr(error)
+
+                online = bool(cards)
+                if online != was_online:
+                    print("GPU exporter online" if online else f"GPU exporter offline: {reason}", flush=True)
+                    was_online = online
+
+                self._set("gpu", {"online": online, "cards": cards})
+                await self.broadcast()
+                await asyncio.sleep(GPU_POLL_INTERVAL)
