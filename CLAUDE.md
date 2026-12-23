@@ -44,25 +44,26 @@ truenas-dashboard/
 │   ├── poller.py              # подключение к TrueNAS, сбор данных
 │   └── bridge.py              # HTTP + WebSocket сервер
 └── dashboard/
-    ├── index.html             # текущий рабочий UI
-    ├── index-updated.html     # новый UI (сайдбар + топбар), в процессе миграции
-    ├── cpu.html               # detail-страница (Chart.js, устаревшая)
-    ├── cpu-apex.html          # detail-страница (ApexCharts)
+    ├── index.html             # главный UI (сайдбар + топбар + Overview)
+    ├── processes.html         # страница топ-10 процессов
+    ├── cpu-apex.html          # detail-страница CPU (ApexCharts)
     ├── icon.svg
+    ├── fonts/                 # локальные шрифты Satoshi
     ├── css/
-    │   ├── style.css          # стили текущего UI
-    │   └── style-updated.css  # стили нового UI, CSS-переменные + темы
+    │   └── style.css          # стили, CSS-переменные, темы и палитры
     └── js/
-        ├── app.js             # точка входа: конфиг → виджеты → WebSocket
-        ├── header.js          # хедер, uptime, LED-индикаторы, тултипы
-        ├── settings.js        # панель настроек
-        ├── cpu-page.js        # detail-страница на Chart.js
-        ├── cpu-apex.js        # detail-страница на ApexCharts
+        ├── app.js             # точка входа: конфиг, темы, сайдбар, WebSocket
+        ├── header.js          # хедер, uptime, live-логотип, тултипы
+        ├── format.js          # общие форматтеры (formatBytes, formatAge)
+        ├── apex.js            # SVG-рендеринг карточек, графиков и таблиц
+        ├── overview.js        # логика главной страницы и буферы истории
+        ├── processes-page.js  # логика страницы процессов
+        ├── cpu-apex.js        # detail-страница CPU на ApexCharts
         └── widgets/
-            ├── cpu-widget.js
-            ├── ram-widget.js
-            ├── network-widget.js
-            └── disks-widget.js
+            ├── alerts-widget.js
+            ├── gpu-widget.js
+            ├── services-widget.js
+            └── topology-widget.js
 ```
 
 ---
@@ -138,10 +139,8 @@ realtime.disks.busy
 ### Жизненный цикл (`app.js`)
 
 1. `loadConfig()` → `GET /config` → `appConfig` (глобальная).
-2. `initSettings(config)`.
-3. `createWidget(templateId, order)` для каждого включённого виджета — клонирует `<template>` и вставляет в `#cards` по `data-order`.
-4. `initTooltips()`.
-5. `connect()` — WebSocket, в `onmessage` вызываются все `updateXxx(data)`.
+2. `initTooltips()`, инициализация переключателей темы, сайдбара, акцентных палитр и навигации.
+3. `connect()` — WebSocket, в `onmessage` дельта мерджится в `latestData` и вызываются `updateHeader`, `updateLogo`, `handleRealtimeData` и `updateGpu`.
 
 ### Правила виджетов
 
@@ -219,16 +218,8 @@ systemctl restart middlewared     # сбросить осиротевшие по
 
 Незакрытые баги — исправлять при касании соответствующих файлов:
 
-- `disks-widget.js` → `buildDiskGrid()`: `disk.length` вместо `disks.length` в конце функции.
-- `disks-widget.js`: селектор `.disk-count`, а в разметке `#disks-count`.
-- `app.js`: сетевая карточка создаётся по условию `config.widgets.memory.enabled` вместо `config.widgets.network.enabled`.
-- `app.js`: конструкции вида `className = "a online" || "b"` — правая часть мертва, `||` здесь бессмысленна.
 - `app.js`: опечатки в именах — `getCollpseToogle`.
-- `index.html`: дублирующийся атрибут `id` на `#server-status-text`.
-- `ram-widget.js`: опечатка `ramFreeSedibar`; обращение к sidebar-узлам без проверки на `null`.
-- `settings.js`: в POST уходит исходный `config`, а не обновлённый `appConfig`.
-- `poller.py` → `fetch_processes()`: присваивание `latest_data['processes']` внутри цикла.
-- `bridge.py` → `http_handler()`: голый `except`, path traversal не фильтруется.
+- `poller.py` → `broadcast()`: голый `except`.
 
 ---
 
@@ -237,9 +228,8 @@ systemctl restart middlewared     # сбросить осиротевшие по
 Ближайшее:
 - Система логирования (backend + frontend).
 - CSS: равная высота summary-карточек с внутренним скроллом для списка дисков.
-- Завершение миграции на новый UI (`index-updated.html` / `style-updated.css` → заменить `index.html` / `style.css`).
 
-Готово: карточки CPU / RAM / Network / Disks, Disks Overview с live-графиком чтения/записи, панель пулов, топ-10 процессов, адаптивный мобильный сайдбар.
+Готово: новый UI (`index.html` / `style.css`), карточки CPU / RAM / Network / Disks, GPU-панель, Disks Overview с live-графиком чтения/записи, панель пулов, сервисы и алерты, интерактивная топология, страница топ-10 процессов, адаптивный мобильный сайдбар.
 
 ---
 

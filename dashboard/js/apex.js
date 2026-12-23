@@ -1,6 +1,9 @@
-// ============================
-// CPU summary card — rendering only
-// ============================
+/**
+ * apex.js - Overview Card & Chart Rendering
+ *
+ * Pure SVG rendering helpers for the Overview and Processes pages:
+ * rings, sparklines, disk I/O chart, disks list, pools grid, and processes table.
+ */
 
 const RING_CIRCUMFERENCE = 314.16; // 2π × 50
 

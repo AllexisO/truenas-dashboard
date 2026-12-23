@@ -110,7 +110,7 @@ components:
 
 TrueNAS Dashboard is the dark-first, always-legible console for a home server: rings, sparklines, tables, and status dots read like instrumented gauges on a control-room wall, not a marketing surface. The mood is modern and vibrant rather than austere — Signal Cyan and Amethyst Signal give the flat dark surfaces real color and life, but they stay disciplined: each hue is tied to a specific channel of data (CPU/primary signal in cyan, RAM/inbound network in amethyst, outbound network and healthy states in green), never used decoratively. Nothing here is illustrative or aspirational; every visual element maps to a real, live number.
 
-The system is currently mid-migration: this DESIGN.md documents the new sidebar+topbar UI (`index-updated.html` / `style-updated.css`), which is where active development (including the new Top Process Panel) is happening. The legacy UI (`index.html` / `style.css`) is being retired in its favor per the project roadmap.
+This DESIGN.md documents the sidebar+topbar UI (`index.html` / `style.css`).
 
 **Key Characteristics:**
 - Dark by default (`html[data-theme="dark"]`), with a fully-specified light theme as the alternate, not an afterthought.

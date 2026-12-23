@@ -664,7 +664,7 @@
     // Persists the height the user drags .topology-canvas's native resize
     // handle to, the same "remember it in localStorage" convention the
     // theme and sidebar-collapsed state already use elsewhere. Scoped to
-    // desktop widths only — below the mobile breakpoint (style-updated.css's
+    // desktop widths only — below the mobile breakpoint (style.css's
     // own 640px media query) the canvas height is fixed by CSS, not the
     // user, so a ResizeObserver firing there is that breakpoint switching,
     // not a real resize, and must not overwrite the saved desktop height.

@@ -142,32 +142,6 @@ if (sidebarOverlay) {
     });
 }
 
-/* --- Widget Creation Logic --- */
-function createWidget(templateId, order) {
-    const template = document.getElementById(templateId);
-    if(!template) return;
-
-    const clone = template.content.cloneNode(true);
-    const cards = document.querySelector("#cards");
-
-    let firstChild = clone.firstElementChild;
-    if (firstChild) firstChild.dataset.order = order;
-
-    const allCards = [...cards.children];
-    const insertBefore = allCards.find(card => parseInt(card.dataset.order) > order);
-
-    if (insertBefore) {
-        cards.insertBefore(clone, insertBefore);
-    } else {
-        cards.appendChild(clone);
-    }
-}
-
-function destroyWidget(cardId) {
-    const card = document.getElementById(cardId);
-    if (card) card.remove();
-}
-
 async function loadConfig() {
     const response = await fetch("/config");
     const config = await response.json();
@@ -190,13 +164,7 @@ function connect() {
         updateHeader(latestData);
         updateLogo(latestData);
         if (typeof handleRealtimeData === 'function') handleRealtimeData(latestData);
-        if (typeof updateCPU === 'function') updateCPU(latestData);
-        if (typeof updateCores === 'function') updateCores(latestData.realtime?.cpu);
-        if (typeof updateRam === 'function') updateRam(latestData);
-        if (typeof updateNetwork === 'function') updateNetwork(latestData);
-        if (typeof updateDisks === 'function') updateDisks(latestData);
         if (typeof updateGpu === 'function') updateGpu(latestData);
-        if (typeof buildPoolsSidebar === 'function') buildPoolsSidebar(latestData);
 
         console.log(latestData);
     };
@@ -216,28 +184,6 @@ function connect() {
 
 loadConfig().then(config => {
     appConfig = config;
-
-    if (typeof initSettings === 'function') initSettings(config);
-
-    if (config.widgets.cpu.enabled) {
-        createWidget('cpu-card-template', 1);
-    }
-
-    if (config.widgets.cpu.show_cores) {
-        createWidget('cpu-cores-card-template', 2);
-    }
-
-    if (config.widgets.memory.enabled) {
-        createWidget('ram-card-template', 3);
-    }
-
-    if (config.widgets.network.enabled) {
-        createWidget('network-card-template', 4);
-    }
-
-    if (config.widgets.disks.enabled) {
-        createWidget('disks-card-template', 5);
-    }
 
     initTooltips();
 

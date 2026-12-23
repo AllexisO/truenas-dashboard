@@ -30,7 +30,7 @@ TrueNAS SCALE already ships its own reporting UI, and Netdata/Grafana cover deep
 - Frontend: vanilla HTML/CSS/JS — no build step, no framework, no npm. ApexCharts only on detail pages; native SVG on summary cards.
 - Each deployment is single-instance/single-server (one dashboard talks to the middleware socket of the box it runs on) — this is not a multi-tenant or multi-server product, closer in shape to a self-hosted Grafana than a SaaS.
 - Config (`config.yml`) controls which widgets are enabled and is edited from the UI; no code changes needed to reconfigure a deployment.
-- Currently mid-migration from the original UI (`index.html`/`style.css`) to a new sidebar+topbar UI (`index-updated.html`/`style-updated.css`) — both exist in the repo simultaneously until migration completes.
+- Built on a unified sidebar+topbar UI (`index.html` / `style.css`).
 
 ## Brand Commitments
 

@@ -1,278 +1,952 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en" data-theme="dark">
+    <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrueNAS Dashboard</title>
-    <link rel="stylesheet" href="/css/style.css">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+
+    <script>
+        (function() {
+            const html = document.documentElement;
+            const savedTheme = localStorage.getItem("theme");
+            if (savedTheme) html.setAttribute("data-theme", savedTheme);
+            if (localStorage.getItem("sidebar") === "collapsed") {
+                html.setAttribute("data-sidebar", "collapsed");
+            }
+            const savedPalette = localStorage.getItem("accentPalette");
+            const savedAccent = localStorage.getItem("accentColor");
+            if (savedPalette) {
+                html.setAttribute("data-palette", savedPalette);
+            } else if (savedAccent) {
+                html.style.setProperty("--user-accent", savedAccent);
+                html.setAttribute("data-accent", "custom");
+            }
+        })();
+    </script>
 </head>
 <body>
-    <div class="container">
-        <main>
-            <div class="settings-panel" id="settings-panel">
-                <div class="settings-header">
-                    <h2>Settings</h2>
-                    <button class="settings-close" id="settings-close">x</button>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="228 188 568 648" role="img" aria-label="TrueNAS Dashboard — Rack">
+                        <style>
+                            .rack-frame { fill: url(#rack-frame-fill); stroke: color-mix(in srgb, var(--accent) 35%, transparent); }
+                            .rack-unit { fill: var(--background); stroke: url(#rack-frame-fill); }
+                            .rack-frame-stop-a { stop-color: color-mix(in srgb, var(--accent) 18%, transparent); }
+                            .rack-frame-stop-b { stop-color: color-mix(in srgb, var(--accent-2) 9%, transparent); }
+                            .ld-live-track { fill: color-mix(in srgb, var(--text) 15%, transparent); }
+                            .ld-live { transform-box: fill-box; transform-origin: left center;
+                                       transform: scaleX(0);
+                                       transition: transform 1.1s ease-out;
+                                       fill: var(--line-cpu-progress); }
+                            .led-live { transform-box: fill-box; transform-origin: center;
+                                        animation: blink-live var(--led-duration, 2.2s) ease-out infinite;
+                                        fill: var(--line-cpu-progress); }
+                            @keyframes blink-live { 0%,55% { opacity:.35; transform: scale(.85); }
+                                                     68% { opacity:1; transform: scale(var(--led-peak-scale, 1.1)); }
+                                                     100% { opacity:.35; transform: scale(.85); } }
+                            @media (prefers-reduced-motion: reduce) { .led-live { animation: none; } }
+                        </style>
+                        <defs>
+                            <linearGradient id="rack-frame-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop class="rack-frame-stop-a" offset="0%"/>
+                                <stop class="rack-frame-stop-b" offset="100%"/>
+                            </linearGradient>
+                        </defs>
+                        <g transform="translate(0, 512) scale(1, 1.1515) translate(0, -512)">
+                            <rect class="rack-frame" x="248" y="248" width="528" height="528" rx="30" stroke-width="6"/>
+                            <rect class="rack-unit" x="282" y="282" width="460" height="132" rx="24" stroke-width="6"/>
+                            <rect class="ld-live-track" x="316" y="320" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-cpu-usage-bar" x="316" y="320" width="320" height="12" rx="6"/>
+                            <rect class="ld-live-track" x="316" y="342" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-cpu-temp-bar" x="316" y="342" width="320" height="12" rx="6"/>
+                            <rect class="ld-live-track" x="316" y="364" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-cpu-core-bar" x="316" y="364" width="320" height="12" rx="6"/>
+                            <rect class="rack-unit" x="282" y="446" width="460" height="132" rx="24" stroke-width="6"/>
+                            <rect class="ld-live-track" x="316" y="484" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-ram-usage-bar" x="316" y="484" width="320" height="12" rx="6"/>
+                            <rect class="ld-live-track" x="316" y="506" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-ram-arc-bar" x="316" y="506" width="320" height="12" rx="6"/>
+                            <rect class="ld-live-track" x="316" y="528" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-ram-free-bar" x="316" y="528" width="320" height="12" rx="6"/>
+                            <rect class="rack-unit" x="282" y="610" width="460" height="132" rx="24" stroke-width="6"/>
+                            <rect class="ld-live-track" x="316" y="648" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-net-rx-bar" x="316" y="648" width="320" height="12" rx="6"/>
+                            <rect class="ld-live-track" x="316" y="670" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-net-tx-bar" x="316" y="670" width="320" height="12" rx="6"/>
+                            <rect class="ld-live-track" x="316" y="692" width="320" height="12" rx="6"/>
+                            <rect class="ld-live" id="logo-net-total-bar" x="316" y="692" width="320" height="12" rx="6"/>
+                        </g>
+                        <circle class="led-live" id="logo-cpu-status-led" data-tooltip="" cx="694" cy="323.15" r="19"/>
+                        <circle class="led-live" id="logo-ram-status-led" data-tooltip="" cx="694" cy="512" r="19"/>
+                        <circle class="led-live" id="logo-net-status-led" data-tooltip="" cx="694" cy="700.85" r="19"/>
+                    </svg>
                 </div>
-                <div class="settings-body">
-                    <div class="settings-item">
-                        <label>CPU</label>
-                        <input type="checkbox" id="settings-cpu" data-widget="cpu" data-key="enabled">
-                    </div>
-                    <div class="settings-item">
-                        <label>CPU Cores</label>
-                        <input type="checkbox" id="settings-cpu-cores" data-widget="cpu" data-key="show_cores">
-                    </div>
+                <div class="sidebar-brand-text">
+                    <div class="sidebar-brand-name">TrueNAS</div>
+                    <div class="sidebar-brand-prompt">/dashboard --v0.1<span class="sidebar-brand-cursor"></span></div>
                 </div>
-                <button class="settings-save" id="settings-save">Save</button>
             </div>
-           
-            
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-nav-group">
+                    <button type="button" class="sidebar-nav-item active" data-section="overview">
+                        <span class="sidebar-nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                <polyline points="9 22 9 12 15 12 15 22"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">Overview</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item" data-section="cpu" disabled title="Coming soon">
+                        <span class="sidebar-nav-icon">
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                                <rect x="9" y="9" width="6" height="6"/>
+                                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">CPU</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item" data-section="memory" disabled title="Coming soon">
+                        <span class="sidebar-nav-icon">
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="8" width="20" height="9" rx="1"/>
+                                <path d="M6 12v2M10 12v2M14 12v2M18 12v2"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">Memory</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item" data-section="network" disabled title="Coming soon">
+                        <span class="sidebar-nav-icon">
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18" cy="5" r="3"/>
+                                <circle cx="6" cy="12" r="3"/>
+                                <circle cx="18" cy="19" r="3"/>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">Network</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item" data-section="storage" disabled title="Coming soon">
+                        <span class="sidebar-nav-icon">
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">Storage</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item" data-section="processes" data-href="/processes.html">
+                        <span class="sidebar-nav-icon">
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="8" y1="6" x2="21" y2="6"/>
+                                <line x1="8" y1="12" x2="21" y2="12"/>
+                                <line x1="8" y1="18" x2="21" y2="18"/>
+                                <line x1="3" y1="6" x2="3.01" y2="6"/>
+                                <line x1="3" y1="12" x2="3.01" y2="12"/>
+                                <line x1="3" y1="18" x2="3.01" y2="18"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">Processes</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item" data-section="system" disabled title="Coming soon">
+                        <span class="sidebar-nav-icon">
+                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                                <line x1="8" y1="21" x2="16" y2="21"/>
+                                <line x1="12" y1="17" x2="12" y2="21"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">System</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-nav-devider"></div>
+
+                <div class="sidebar-nav-group">
+                    <button type="button" class="sidebar-nav-item" data-section="settings" disabled title="Coming soon">
+                        <span class="sidebar-nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-nav-label">Settings</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="server-card">
+                    <div class="server-card-row">
+                        <span class="server-card-label">HOST</span>
+                        <span class="server-card-value" id="server-ip"></span>
+                    </div>
+                    <div class="server-card-row">
+                        <span class="server-card-label">Server Version</span>
+                        <span class="server-card-value" id="server-version"></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <main class="main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="topbar-button" id="sidebar-toggle" aria-label="Toggle sidebar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <h1 class="topbar-title">Overview</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-pill">
+                        <div class="topbar-pill-dot" id="server-status-dot"></div>
+                        <span class="topbar-pill-dot-text" id="server-status-text">Online</span>
+                    </div>
+                    <div class="topbar-pill">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span id="server-uptime">...</span>
+                    </div>
+                    <button type="button" class="topbar-button topbar-button-theme" id="theme-toggle" aria-label="Toggle theme">
+                        <svg class="topbar-theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                        <svg class="topbar-theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                    <div class="topbar-accent-picker">
+                        <button type="button" class="topbar-button" id="accent-toggle" aria-label="Choose accent color">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                            </svg>
+                        </button>
+                        <div class="topbar-accent-popover" id="accent-popover">
+                            <button type="button" class="accent-preset" id="accent-default">
+                                <span class="accent-preset-swatch"></span>
+                                Default
+                            </button>
+                            <div class="accent-popover-divider"></div>
+                            <div class="accent-preset-grid" id="accent-preset-grid">
+                                <button type="button" class="accent-preset-chip" data-palette-key="quantum" data-accent-color="#2457FF" title="Quantum Blue"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #2457FF 50%, #DFF7FF 50%)"></span><span class="accent-preset-chip-label">Quantum Blue</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="mint" data-accent-color="#B8F7E4" title="Sky Mint"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #B8F7E4 50%, #25272C 50%)"></span><span class="accent-preset-chip-label">Sky Mint</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="indigo" data-accent-color="#5B3DF5" title="Electric Indigo"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #5B3DF5 50%, #E8DEFF 50%)"></span><span class="accent-preset-chip-label">Electric Indigo</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="zeroblack" data-accent-color="#050505" title="Zero Black"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #050505 50%, #D7FFE0 50%)"></span><span class="accent-preset-chip-label">Zero Black</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="cybergrape" data-accent-color="#6D28D9" title="Cyber Grape"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #6D28D9 50%, #D7FF00 50%)"></span><span class="accent-preset-chip-label">Cyber Grape</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="deepgraphite" data-accent-color="#1F2329" title="Deep Graphite"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #1F2329 50%, #B6FF2E 50%)"></span><span class="accent-preset-chip-label">Deep Graphite</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="butteryellow" data-accent-color="#FFF275" title="Butter Yellow"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FFF275 50%, #3A0CA3 50%)"></span><span class="accent-preset-chip-label">Butter Yellow</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="ultrapurple" data-accent-color="#6D28D9" title="Ultra Purple"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #6D28D9 50%, #98E8DE 50%)"></span><span class="accent-preset-chip-label">Ultra Purple</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="cosmicnavy" data-accent-color="#0C134F" title="Cosmic Navy"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #0C134F 50%, #D4ADFC 50%)"></span><span class="accent-preset-chip-label">Cosmic Navy</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="deepteal" data-accent-color="#152D35" title="Deep Teal"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #152D35 50%, #D4ECDD 50%)"></span><span class="accent-preset-chip-label">Deep Teal</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="machinered" data-accent-color="#FF2E3A" title="Machine Red"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FF2E3A 50%, #DBF6FF 50%)"></span><span class="accent-preset-chip-label">Machine Red</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="neonorange" data-accent-color="#FF9030" title="Neon Orange"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FF9030 50%, #111827 50%)"></span><span class="accent-preset-chip-label">Neon Orange</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="forestgraphite" data-accent-color="#18251D" title="Forest Graphite"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #18251D 50%, #B7FF72 50%)"></span><span class="accent-preset-chip-label">Forest Graphite</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="signalviolet" data-accent-color="#7A35FF" title="Signal Violet"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #7A35FF 50%, #F0F2F5 50%)"></span><span class="accent-preset-chip-label">Signal Violet</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="inkberry" data-accent-color="#1A0B2E" title="Inkberry"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #1A0B2E 50%, #FFB7A5 50%)"></span><span class="accent-preset-chip-label">Inkberry</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="promptblue" data-accent-color="#0B132B" title="Prompt Blue"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #0B132B 50%, #39FF88 50%)"></span><span class="accent-preset-chip-label">Prompt Blue</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="claybrown" data-accent-color="#6B352A" title="Clay Brown"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #6B352A 50%, #FFF1A6 50%)"></span><span class="accent-preset-chip-label">Clay Brown</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="raspberry" data-accent-color="#C2185B" title="Raspberry"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #C2185B 50%, #E0F2FE 50%)"></span><span class="accent-preset-chip-label">Raspberry</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="blueberry" data-accent-color="#243B8F" title="Blueberry"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #243B8F 50%, #FFF0C9 50%)"></span><span class="accent-preset-chip-label">Blueberry</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="cyberteal" data-accent-color="#03313A" title="Cyber Teal"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #03313A 50%, #8FFFE0 50%)"></span><span class="accent-preset-chip-label">Cyber Teal</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="signalblue" data-accent-color="#0057FF" title="Signal Blue"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #0057FF 50%, #F8F7F4 50%)"></span><span class="accent-preset-chip-label">Signal Blue</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="limespark" data-accent-color="#B6FF2E" title="Lime Spark"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #B6FF2E 50%, #23262F 50%)"></span><span class="accent-preset-chip-label">Lime Spark</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="dragonfruit" data-accent-color="#FF4696" title="Dragonfruit"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FF4696 50%, #1E1033 50%)"></span><span class="accent-preset-chip-label">Dragonfruit</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="emeraldink" data-accent-color="#064E3B" title="Emerald Ink"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #064E3B 50%, #F8E7C9 50%)"></span><span class="accent-preset-chip-label">Emerald Ink</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="ultraviolet" data-accent-color="#6A00F4" title="Ultra Violet"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #6A00F4 50%, #FFD6A5 50%)"></span><span class="accent-preset-chip-label">Ultra Violet</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="pistachiodream" data-accent-color="#42D674" title="Pistachio dream"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #42D674 50%, #E3F0A3 50%)"></span><span class="accent-preset-chip-label">Pistachio dream</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="guava" data-accent-color="#E65447" title="Guava"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #E65447 50%, #FFB578 50%)"></span><span class="accent-preset-chip-label">Guava</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="glowinghorizon" data-accent-color="#4272FF" title="Glowing horizon"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #4272FF 50%, #42EAFF 50%)"></span><span class="accent-preset-chip-label">Glowing horizon</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="sunnyday" data-accent-color="#007EFF" title="Sunny day"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FFBF00 50%, #007EFF 50%)"></span><span class="accent-preset-chip-label">Sunny day</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="bubblegumpop" data-accent-color="#FF69B4" title="Bubblegum pop"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FF69B4 50%, #00F0FF 50%)"></span><span class="accent-preset-chip-label">Bubblegum pop</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="retrosunset" data-accent-color="#B7410E" title="Retro sunset"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #B7410E 50%, #FFCE1B 50%)"></span><span class="accent-preset-chip-label">Retro sunset</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="electrickiwi" data-accent-color="#DFFF00" title="Electric kiwi"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #DFFF00 50%, #000000 50%)"></span><span class="accent-preset-chip-label">Electric kiwi</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="coolrevival" data-accent-color="#00AEFF" title="Cool revival"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #00AEFF 50%, #00FF52 50%)"></span><span class="accent-preset-chip-label">Cool revival</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="sharpedge" data-accent-color="#FF4D4D" title="Sharp edge"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FF4D4D 50%, #4DFFBC 50%)"></span><span class="accent-preset-chip-label">Sharp edge</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="neonnoir" data-accent-color="#BF00FF" title="Neon noir"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #000000 50%, #BF00FF 50%)"></span><span class="accent-preset-chip-label">Neon noir</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="saltandpepper" data-accent-color="#D4D4D4" title="Salt and pepper"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FFFFFF 50%, #2B2B2B 50%)"></span><span class="accent-preset-chip-label">Salt and pepper</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="desertmirage" data-accent-color="#E35336" title="Desert mirage"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #E35336 50%, #272757 50%)"></span><span class="accent-preset-chip-label">Desert mirage</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="honeycomb" data-accent-color="#FFC107" title="Honeycomb"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #FFC107 50%, #895129 50%)"></span><span class="accent-preset-chip-label">Honeycomb</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="urbanloft" data-accent-color="#A35E47" title="Urban loft"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #A35E47 50%, #000000 50%)"></span><span class="accent-preset-chip-label">Urban loft</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="spicedmocha" data-accent-color="#D47E30" title="Spiced mocha"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #D47E30 50%, #6D3B07 50%)"></span><span class="accent-preset-chip-label">Spiced mocha</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="charmingseaside" data-accent-color="#85D1DB" title="Charming seaside"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #85D1DB 50%, #B6F2D1 50%)"></span><span class="accent-preset-chip-label">Charming seaside</span></button>
+                                <button type="button" class="accent-preset-chip" data-palette-key="violetbloom" data-accent-color="#8B5CF6" title="Violet Bloom"><span class="accent-preset-chip-swatch" style="background:linear-gradient(135deg, #8B5CF6 50%, #0D0D10 50%)"></span><span class="accent-preset-chip-label">Violet Bloom</span></button>
+                            </div>
+                            <div class="accent-popover-divider"></div>
+                            <label class="accent-custom" for="accent-color-input">
+                                <input type="color" id="accent-color-input" value="#06B6D4">
+                                Custom
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="panel topology-panel" id="topology-panel">
+                    <header class="summary-card-header">
+                        <span class="summary-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="14" width="20" height="7" rx="1.5"/><rect x="6" y="3" width="12" height="7" rx="1.5"/></svg>
+                        </span>
+                        <h2 class="summary-card-title">System Topology</h2>
+                    </header>
+
+                    <div class="topology-canvas-wrap">
+                        <div class="topology-canvas" id="topology-canvas" tabindex="0" role="group" aria-label="System topology diagram, draggable and zoomable">
+                            <svg id="tp-svg" viewBox="0 0 1310 750">
+                                <defs>
+                                    <filter id="tp-glow" x="-200%" y="-200%" width="500%" height="500%">
+                                        <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                    </filter>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div class="topology-fade left"></div>
+                        <div class="topology-fade right"></div>
+                        <svg class="topology-resize-hint" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                            <line x1="4" y1="14" x2="14" y2="4"/>
+                            <line x1="8" y1="14" x2="14" y2="8"/>
+                            <line x1="12" y1="14" x2="14" y2="12"/>
+                        </svg>
+                        <div class="topology-zoom">
+                            <button type="button" id="tp-zoom-in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></button>
+                            <button type="button" class="topology-zoom-level" id="tp-zoom-reset" aria-label="Reset zoom to 100%">100%</button>
+                            <button type="button" id="tp-zoom-out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M8 11h6"/></svg></button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="summary-cards">
+
+                    <!-- CPU Card -->
+                    <article class="summary-card" id="cpu-overview-card">
+                        <header class="summary-card-header">
+                            <span class="summary-card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="4" width="16" height="16" rx="2"/>
+                                    <rect x="9" y="9" width="6" height="6"/>
+                                    <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+                                </svg>
+                            </span>
+                            <h2 class="summary-card-title">CPU</h2>
+                        </header>
+
+                        <!-- CPU Loading -->
+                        <div class="metric-row" data-metric="load">
+                            <svg class="ring-chart" viewBox="0 0 120 120" style="--progress: 0.00;">
+                                <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                <circle class="ring-chart-progress" id="cpu-load-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="207.35"/>
+                                <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                    <tspan id="cpu-load-percent">0</tspan><tspan class="ring-chart-unit">%</tspan>
+                                </text>
+                                <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Load</text>
+                            </svg>
+
+                            <div class="metric-stats">
+                                <div class="metric-stats-row metric-stats-labels">
+                                    <span>Min %</span>
+                                    <span>Max %</span>
+                                </div>
+                                <div class="metric-stats-row">
+                                    <span><b id="cpu-load-min">-%</b><br><em id="cpu-load-min-time">00:00</em></span>
+                                    <span><b id="cpu-load-max">-%</b><br><em id="cpu-load-max-time">23:59</em></span>
+                                </div>
+                                <div class="sparkline-wrap">
+                                    <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                        <defs>
+                                            <linearGradient id="sparkline-gradient-cpu-load" x1="0" y1="0" x2="0" y2="1">
+                                                <stop class="sparkline-stop-top" offset="0%"/>
+                                                <stop class="sparkline-stop-bottom" offset="100%"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path class="sparkline-area" id="cpu-load-sparkline-area" fill="url(#sparkline-gradient-cpu-load)"/>
+                                        <path class="sparkline-line" id="cpu-load-sparkline"/>
+                                        <line class="sparkline-cursor" id="cpu-load-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                    </svg>
+                                    <div class="sparkline-dot" id="cpu-load-dot"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="metric-divider"></div>
+
+                        <!-- CPU Temperature -->
+                        <div class="metric-row" data-metric="temp">
+                            <svg class="ring-chart" viewBox="0 0 120 120" style="--progress: 0.00;">
+                                <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                <circle class="ring-chart-progress" id="cpu-temp-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="81.68"/>
+                                <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                    <tspan id="cpu-temp-degrees">0</tspan><tspan class="ring-chart-unit">°</tspan>
+                                </text>
+                                <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Temp</text>
+                            </svg>
+
+                            <div class="metric-stats">
+                                <div class="metric-stats-row metric-stats-labels">
+                                    <span>Min °C</span>
+                                    <span>Max °C</span>
+                                </div>
+                                <div class="metric-stats-row">
+                                    <span><b id="cpu-temp-min">-°C</b><br><em id="cpu-temp-min-time">00:00</em></span>
+                                    <span><b id="cpu-temp-max">-°C</b><br><em id="cpu-temp-max-time">23:59</em></span>
+                                </div>
+                                <div class="sparkline-wrap">
+                                    <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                        <defs>
+                                            <linearGradient id="sparkline-gradient-cpu-temp" x1="0" y1="0" x2="0" y2="1">
+                                                <stop class="sparkline-stop-top" offset="0%"/>
+                                                <stop class="sparkline-stop-bottom" offset="100%"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path class="sparkline-area" id="cpu-temp-sparkline-area" fill="url(#sparkline-gradient-cpu-temp)"/>
+                                        <path class="sparkline-line" id="cpu-temp-sparkline"/>
+                                        <line class="sparkline-cursor" id="cpu-temp-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                    </svg>
+                                    <div class="sparkline-dot" id="cpu-temp-dot"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- RAM Card -->
+                    <article class="summary-card" id="ram-overview-card" data-metric="ram">
+                        <header class="summary-card-header">
+                            <span class="summary-card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="8" width="20" height="9" rx="1"/>
+                                    <path d="M6 12v2M10 12v2M14 12v2M18 12v2"/>
+                                </svg>
+                            </span>
+                            <h2 class="summary-card-title">RAM</h2>
+                        </header>
+
+                        <div class="metric-row">
+                            <svg class="ring-chart" viewBox="0 0 120 120">
+                                <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                <circle class="ring-chart-progress" id="ram-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                <text class="ring-chart-value" x="60" y="54" text-anchor="middle" dominant-baseline="middle">
+                                    <tspan id="ram-percent">0</tspan><tspan class="ring-chart-unit">%</tspan>
+                                </text>
+                                <text class="ring-chart-label" x="60" y="76" text-anchor="middle" dominant-baseline="middle">In use</text>
+                            </svg>
+
+                            <div class="metric-stats">
+                                <div class="ram-stat-row">
+                                    <span class="ram-stat-label">Total</span>
+                                    <span class="ram-stat-value" id="ram-total">0</span>
+                                </div>
+                                <div class="ram-stat-row">
+                                    <span class="ram-stat-label">Used</span>
+                                    <span class="ram-stat-value" id="ram-used">0</span>
+                                </div>
+                                <div class="ram-stat-row">
+                                    <span class="ram-stat-label">Free</span>
+                                    <span class="ram-stat-value" id="ram-free">0</span>
+                                </div>
+                                <div class="ram-stat-row">
+                                    <span class="ram-stat-label">ARC</span>
+                                    <span class="ram-stat-value" id="ram-arc">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sparkline-wrap">
+                            <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="sparkline-gradient-ram" x1="0" y1="0" x2="0" y2="1">
+                                        <stop class="sparkline-stop-top" offset="0%"/>
+                                        <stop class="sparkline-stop-bottom" offset="100%"/>
+                                    </linearGradient>
+                                </defs>
+                                <path class="sparkline-area" id="ram-sparkline-area" fill="url(#sparkline-gradient-ram)"/>
+                                <path class="sparkline-line" id="ram-sparkline"/>
+                                <line class="sparkline-cursor" id="ram-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                            </svg>
+                            <div class="sparkline-dot" id="ram-dot"></div>
+                        </div>
+
+                        <div class="metric-divider"></div>
+
+                        <div class="ram-footer">
+                            <span class="ram-footer-label">ARC Hit Rate</span>
+                            <span class="ram-footer-value" id="ram-arc-hit">0%</span>
+                            <span class="ram-footer-size" id="ram-arc-size">0 GB</span>
+                        </div>
+                    </article>
+
+                    <!-- Network Card -->
+                    <article class="summary-card" id="network-overview-card">
+                        <header class="summary-card-header">
+                            <span class="summary-card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="18" cy="5" r="3"/>
+                                    <circle cx="6" cy="12" r="3"/>
+                                    <circle cx="18" cy="19" r="3"/>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                </svg>
+                            </span>
+                            <h2 class="summary-card-title">Network</h2>
+                        </header>
+
+                        <div class="network-metric" data-metric="rx">
+                            <div class="network-speed-row">
+                                <svg class="network-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flow-down" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:4934:63:14">
+                                    <path d="M12 3v11M8 11l4 4 4-4" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:4950:63:30"></path>
+                                    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:4983:63:63"></path>
+                                </svg>
+                                <span class="network-value" id="net-rx-value">0</span>
+                                <span class="network-unit" id="net-rx-unit">Kb/s</span>
+                            </div>
+                            <div class="network-label">Inbound</div>
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-rx" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" id="net-rx-sparkline-area" fill="url(#sparkline-gradient-rx)"/>
+                                    <path class="sparkline-line" id="net-rx-sparkline"/>
+                                    <line class="sparkline-cursor" id="net-rx-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="net-rx-dot"></div>
+                            </div>
+                        </div>
+
+                        <div class="network-metric" data-metric="tx">
+                            <div class="network-speed-row">
+                                <svg class="network-direction-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="flow-up" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:5076:65:14">
+                                    <path d="M12 21V10M8 13l4-4 4 4" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:5092:65:30"></path>
+                                    <path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:5126:65:64"></path>
+                                </svg>
+                                <span class="network-value" id="net-tx-value">0</span>
+                                <span class="network-unit" id="net-tx-unit">Kb/s</span>
+                            </div>
+                            <div class="network-label">Outbound</div>
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-tx" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" id="net-tx-sparkline-area" fill="url(#sparkline-gradient-tx)"/>
+                                    <path class="sparkline-line" id="net-tx-sparkline"/>
+                                    <line class="sparkline-cursor" id="net-tx-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="net-tx-dot"></div>
+                            </div>
+                        </div>
+
+                        <div class="metric-divider"></div>
+
+                        <div class="network-footer">
+                            <div class="network-footer-title">Last 24 hours</div>
+                            <div class="network-footer-row" data-metric="rx">
+                                <div class="network-footer-row-data">
+                                    <svg class="network-footer-row-data__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:4934:63:14">
+                                        <path d="M12 3v11M8 11l4 4 4-4" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:4950:63:30"></path>
+                                        <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:4983:63:63"></path>
+                                    </svg>
+                                    <span class="network-footer-label">Total received</span>
+                                </div>
+                                <span class="network-footer-value" id="net-total-rx">0</span>
+                            </div>
+                            <div class="network-footer-row" data-metric="tx">
+                                <div class="network-footer-row-data">
+                                    <svg class="network-footer-row-data__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:5076:65:14">
+                                        <path d="M12 21V10M8 13l4-4 4 4" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:5092:65:30"></path>
+                                        <path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2" data-om-id="jsx:/https:/7f312d5e-3863-4815-bdf9-be4d23faa379.claudeusercontent.com/v1/design/projects/7f312d5e-3863-4815-bdf9-be4d23faa379/serve/components.jsx:5126:65:64"></path>
+                                    </svg>
+                                    <span class="network-footer-label">Total sent</span>
+                                </div>
+                                <span class="network-footer-value" id="net-total-tx">0</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="summary-card" id="disks-overview-card">
+                        <header class="summary-card-header">
+                            <span class="summary-card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                                </svg>
+                            </span>
+                            <h2 class="summary-card-title">Disks</h2>
+                        </header>
+
+                        <div class="disks-list" id="disks-overview-list"></div>
+
+                        <div class="disks-io-grid">
+                            <div class="disks-io-item">
+                                <span class="disks-io-label">Read</span>
+                                <span class="disks-io-value" id="disk-read-speed">0</span>
+                                <span class="disks-io-unit">MB/s</span>
+                            </div>
+                            <div class="disks-io-item">
+                                <span class="disks-io-label">Write</span>
+                                <span class="disks-io-value" id="disk-write-speed">0</span>
+                                <span class="disks-io-unit">MB/s</span>
+                            </div>
+                            <div class="disks-io-item">
+                                <span class="disks-io-label">IOPS</span>
+                                <span class="disks-io-value" id="disk-iops">0</span>
+                                <span class="disks-io-unit">ops</span>
+                            </div>
+                            <div class="disks-io-item">
+                                <span class="disks-io-label">Busy</span>
+                                <span class="disks-io-value" id="disk-busy">0</span>
+                                <span class="disks-io-unit">%</span>
+                            </div>
+                        </div>
+
+                        <div class="disks-overview-chart-header">
+                            <div class="disks-overview-chart-legend">
+                                <div class="disks-overview-chart-container" style="color: var(--accent);">
+                                    <span class="disk-chart-read-line"></span>
+                                    <span class="disks-overview-chart-legend-item">Read <span id="disk-chart-read">0</span> MB/s</span>
+                                </div>
+                                <div class="disks-overview-chart-container" style="color: var(--success);">
+                                    <span class="disk-chart-write-line"></span>
+                                    <span class="disks-overview-chart-legend-item">Write <span id="disk-chart-write">0</span> MB/s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sparkline-wrap" style="height: 90px;">
+                            <svg class="disks-overview-chart sparkline" id="disks-overview-chart-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+                                <polyline class="disks-chart-read-line" fill="none" stroke="var(--accent)" stroke-width="2"></polyline>
+                                <polyline class="disks-chart-write-line" fill="none" stroke="var(--success)" stroke-width="2"></polyline>
+                                <line class="sparkline-cursor" id="disks-chart-cursor" x1="0" y1="0" x2="0" y2="200" visibility="hidden"/>
+                            </svg>
+                            <div class="sparkline-dot" id="disks-chart-read-dot" style="background: var(--accent);"></div>
+                            <div class="sparkline-dot" id="disks-chart-write-dot" style="background: var(--success);"></div>
+                        </div>
+
+                        <template id="disk-overview-item-template">
+                            <div class="disk-overview-item">
+                                <svg class="disk-status-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path class="disk-status-path"/>
+                                </svg>
+                                <span class="disk-overview-name"></span>
+                                <span class="disk-overview-status"></span>
+                                <span class="disk-overview-temp"></span>
+                                <div class="disk-overview-bar-wrap">
+                                    <div class="disk-overview-bar"></div>
+                                </div>
+                                <span class="disk-overview-percent"></span>
+                            </div>
+                        </template>
+                    </article>
+                </section>
+
+                <!-- GPU Panel: hidden until the bridge reports a GPU -->
+                <article class="summary-card gpu-panel" id="gpu-overview-panel" hidden>
+                    <header class="summary-card-header">
+                        <span class="summary-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 4v16"/>
+                                <rect x="2" y="6" width="20" height="11" rx="2"/>
+                                <circle cx="14.5" cy="11.5" r="2.8"/>
+                                <path d="M6 9.5v4M6 17v3M10 17v3"/>
+                            </svg>
+                        </span>
+                        <h2 class="summary-card-title">GPU</h2>
+                        <span class="gpu-model" id="gpu-model"></span>
+                        <span class="gpu-offline-text">No data. The VM may be powered off.</span>
+                    </header>
+
+                    <div class="gpu-metrics">
+                        <!-- GPU Load -->
+                        <div class="gpu-metric" data-metric="load">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-load-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-load-value">0</tspan><tspan class="ring-chart-unit">%</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Load</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Core</span>
+                                        <span class="ram-stat-value" id="gpu-clock-core">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Memory</span>
+                                        <span class="ram-stat-value" id="gpu-clock-memory">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-load" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-load)"/>
+                                    <path class="sparkline-line" id="gpu-load-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-load-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-load-dot"></div>
+                            </div>
+                        </div>
+
+                        <!-- GPU Temp -->
+                        <div class="gpu-metric" data-metric="temp">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-temp-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-temp-value">0</tspan><tspan class="ring-chart-unit">°</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Temp</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Fan</span>
+                                        <span class="ram-stat-value" id="gpu-fan">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Throttle</span>
+                                        <span class="ram-stat-value" id="gpu-throttle">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-temp" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-temp)"/>
+                                    <path class="sparkline-line" id="gpu-temp-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-temp-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-temp-dot"></div>
+                            </div>
+                        </div>
+
+                        <!-- GPU VRAM -->
+                        <div class="gpu-metric" data-metric="ram">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-vram-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-vram-value">0</tspan><tspan class="ring-chart-unit">%</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">VRAM</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Used</span>
+                                        <span class="ram-stat-value" id="gpu-vram-used">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Total</span>
+                                        <span class="ram-stat-value" id="gpu-vram-total">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-vram" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-vram)"/>
+                                    <path class="sparkline-line" id="gpu-vram-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-vram-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-vram-dot"></div>
+                            </div>
+                        </div>
+
+                        <!-- GPU Power -->
+                        <div class="gpu-metric" data-metric="power">
+                            <div class="metric-row">
+                                <svg class="ring-chart" viewBox="0 0 120 120">
+                                    <circle class="ring-chart-track" cx="60" cy="60" r="50"/>
+                                    <circle class="ring-chart-progress" id="gpu-power-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                    <text class="ring-chart-value" x="60" y="58" text-anchor="middle" dominant-baseline="middle">
+                                        <tspan id="gpu-power-value">0</tspan><tspan class="ring-chart-unit"> W</tspan>
+                                    </text>
+                                    <text class="ring-chart-label" x="60" y="82" text-anchor="middle" dominant-baseline="middle">Power</text>
+                                </svg>
+
+                                <div class="metric-stats">
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">Limit</span>
+                                        <span class="ram-stat-value" id="gpu-power-limit">–</span>
+                                    </div>
+                                    <div class="ram-stat-row">
+                                        <span class="ram-stat-label">State</span>
+                                        <span class="ram-stat-value" id="gpu-state">–</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sparkline-wrap">
+                                <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="sparkline-gradient-gpu-power" x1="0" y1="0" x2="0" y2="1">
+                                            <stop class="sparkline-stop-top" offset="0%"/>
+                                            <stop class="sparkline-stop-bottom" offset="100%"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="sparkline-area" fill="url(#sparkline-gradient-gpu-power)"/>
+                                    <path class="sparkline-line" id="gpu-power-sparkline"/>
+                                    <line class="sparkline-cursor" id="gpu-power-cursor" x1="0" y1="0" x2="0" y2="40" visibility="hidden"/>
+                                </svg>
+                                <div class="sparkline-dot" id="gpu-power-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <section class="panels">
+                    <div class="panel panel-solo" id="pools-overview-panel">
+                        <header class="summary-card-header">
+                            <span class="summary-card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                                </svg>
+                            </span>
+                            <h2 class="summary-card-title">Pools</h2>
+                        </header>
+
+                        <div class="pools-grid" id="pools-grid"></div>
+                    </div>
+
+                    <template id="pool-row-template">
+                        <article class="pool-card">
+                            <header class="pool-card-header">
+                                <span class="pool-card-name"></span>
+                                <span class="disk-overview-status"></span>
+                            </header>
+
+                            <div class="pool-card-capacity">
+                                <div class="disk-overview-bar-wrap">
+                                    <div class="disk-overview-bar"></div>
+                                </div>
+                                <span class="pool-card-percent"></span>
+                            </div>
+
+                            <div class="pool-card-stats">
+                                <div class="pool-card-stat">
+                                    <span class="pool-card-stat-label">Total</span>
+                                    <span class="pool-card-stat-value pool-card-total"></span>
+                                </div>
+                                <div class="pool-card-stat">
+                                    <span class="pool-card-stat-label">Used</span>
+                                    <span class="pool-card-stat-value pool-card-used"></span>
+                                </div>
+                                <div class="pool-card-stat">
+                                    <span class="pool-card-stat-label">Available</span>
+                                    <span class="pool-card-stat-value pool-card-available"></span>
+                                </div>
+                            </div>
+
+                            <footer class="pool-card-snapshot">
+                                <span class="pool-card-snapshot-label">Last Snapshot</span>
+                                <span class="pool-card-snapshot-value"></span>
+                            </footer>
+                        </article>
+                    </template>
+                </section>
+
+                <section class="panels">
+                    <div class="panel" id="services-panel">
+                        <header class="summary-card-header">
+                            <span class="summary-card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                            </span>
+                            <h2 class="summary-card-title">Services</h2>
+                        </header>
+
+                        <div class="services-list" id="services-list"></div>
+                    </div>
+
+                    <div class="panel" id="alerts-panel">
+                        <header class="summary-card-header">
+                            <span class="summary-card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </span>
+                            <h2 class="summary-card-title">Alerts</h2>
+                        </header>
+
+                        <div class="alerts-list" id="alerts-list"></div>
+                    </div>
+                </section>
+
+                <template id="service-row-template">
+                    <div class="service-row">
+                        <span class="service-status-dot"></span>
+                        <span class="service-name"></span>
+                        <span class="service-state"></span>
+                    </div>
+                </template>
+
+                <template id="alert-row-template">
+                    <div class="alert-row">
+                        <span class="alert-level-badge"></span>
+                        <span class="alert-text"></span>
+                    </div>
+                </template>
+
+            </div>
         </main>
     </div>
 
-    <div class="main-container">
-        <div class="main-sidebar">
-            <div class="sidebar-header">
-                <div class="server-logo">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="geometricPrecision">
-                        <rect x="10" y="6" width="44" height="52" rx="6" fill="none" stroke="#3B8BD4" stroke-width="4"/>
-                        <rect x="16" y="10" width="32" height="8" rx="2" fill="#3B8BD4" opacity="0.35"/>
-                        <rect x="16" y="22" width="32" height="8" rx="2" fill="#3B8BD4" opacity="0.55"/>
-                        <rect x="16" y="34" width="32" height="8" rx="2" fill="#3B8BD4" opacity="0.75"/>
-                        <rect x="16" y="46" width="32" height="8" rx="2" fill="#3B8BD4" opacity="0.95"/>
-                        <circle id="led-cpu" cx="20" cy="14" r="2.5" fill="#1D9E75" data-tooltip="CPU: --"></circle>
-                        <circle id="led-ram" cx="20" cy="26" r="2.5" fill="#1D9E75" data-tooltip="RAM: --"></circle>
-                        <circle id="led-disk" cx="20" cy="38" r="2.5" fill="#1D9E75" data-tooltip="Disks: --"></circle>
-                        <circle id="led-network" cx="20" cy="50" r="2.5" fill="#1D9E75" data-tooltip="Network: --"></circle>
-                    </svg>
-                </div>
-                <div>
-                    <div class="server-logo-text">TrueNAS Dashboard</div>
-                    <div class="server-logo-version">Dashboard v0.1</div>
-                </div>
-            </div>
-            <div class="sidebar-body">
-                <div class="server-full-width sidebar-border sidebar-cpu">
-                    <div class="sidebar-data-header">
-                        <p>CPU</p>
-                    </div>
-                    <div class="sidebar-cpu-body">
-                        <div class="sidebar-cpu-load sidebar-data-server">
-                            <span>Load</span>
-                            <div class="sidebar-status">
-                                <span id="sidebar-cpu-usage">--</span>
-                            </div>
-                        </div>
-                        <div class="sidebar-cpu-temperature sidebar-data-server">
-                            <span>Temperature</span>
-                            <div class="sidebar-status">
-                                <span id="sidebar-cpu-temp">--</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sidebar RAM -->
-                <div class="server-full-width sidebar-border sidebar-ram">
-                    <div class="sidebar-data-header">
-                        <p>RAM</p>
-                    </div>
-                    <div class="sidebar-ram-body">
-                        <div class="sidebar-ram-used sidebar-data-server">
-                            <span>Used</span>
-                            <div class="sidebar-status">
-                                <span id="sidebar-ram-used">--</span>
-                            </div>
-                        </div>
-                        <div class="sidebar-ram-free sidebar-data-server">
-                            <span>Free</span>
-                            <div class="sidebar-status">
-                                <span id="sidebar-ram-free">--</span>
-                            </div>
-                        </div>
-                        <div class="sidebar-ram-arc sidebar-data-server">
-                            <span>ARC</span>
-                            <div class="sidebar-status">
-                                <span id="sidebar-ram-arc">--</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sidebar HDD -->
-                <div class="server-full-width sidebar-border sidebar-disk">
-                    <div class="sidebar-data-header">
-                        <p>Storage</p>
-                    </div>
-                    <div class="sidebar-disk-body">
-                        <div class="disks-sidebar-grid" id="disks-sidebar-grid"></div>
-                    </div>
-                    <template id="pool-sidebar-item-template">
-                        <div class="pool-sidebar-item">
-                            <div class="pool-sidebar-row">
-                                <span class="pool-sidebar-name"></span>
-                                <span class="pool-sidebar-percent"></span>
-                            </div>
-                            <div class="bar-wrap">
-                                <div class="bar-fill pool-sidebar-bar"></div>
-                            </div>
-                            <div class="pool-sidebar-details">
-                                <span class="pool-sidebar-used"></span>
-                                <span class="pool-sidebar-size"></span>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-            <div class="sidebar-footer">
-                <div class="server-full-width">
-                    <span>Status</span>
-                    <div class="server-status__connection">
-                        <div class="server-status-dot" id="server-status-dot"></div>
-                        <span id="server-status-text">Connecting ...</span>
-                    </div>
-                </div>
-                <div class="server-full-width">
-                    <span>HOST</span>
-                    <span id="server-ip"></span>
-                </div>
-                <div class="server-full-width">
-                    <span>Server Version</span>
-                    <span id="server-version"></span>
-                </div>
-                <div class="server-full-width">
-                    <span>Updatime</span>
-                    <span id="server-uptime"></span>
-                </div>
-                <div class="server-full-width">
-                    <button class="settings-btn" id="settings-btn">⚙</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="main-content">
-            <!-- CPU -->
-            <template id="cpu-card-template">
-                <div class="card" id="cpu-card">
-                    <h2>CPU</h2>
-                    <div class="cpu-total">
-                        <span id="cpu-usage">--</span>%
-                    </div>
-                </div>
-            </template>
-
-            <!-- CPU Cores -->
-            <template id="cpu-cores-card-template">
-                <div class="card" id="cpu-cores-card">
-                    <div class="card-header">
-                        <h2>CPU Cores</h2>
-                        <span id="cpu-threads"></span>
-                    </div>
-                    <div class="cores-grid" id="cores-grid"></div>
-                </div>
-                <template id="core-template">
-                    <div class="core">
-                        <div class="core-top">
-                            <span class="core-name"></span>
-                            <span class="core-pct">0%</span>
-                        </div>
-                        <div class="core-bar-wrap">
-                            <div class="core-bar"></div>
-                        </div>
-                    </div>
-                </template>
-            </template>
-
-            <!-- RAM -->
-            <template id="ram-card-template">
-                <div class="card" id="ram-card">
-                    <div class="card-header">
-                        <h2>RAM</h2>
-                        <span id="ram-total"></span>
-                    </div>
-                    <div class="ram-used" id="ram-used">--</div>
-                    <div class="bar-wrap">
-                        <div class="bar-fill" id="ram-bar"></div>
-                    </div>
-                    <div class="ram-details">
-                        <span>Free: <span id="ram-free">--</span></span>
-                        <span>ARC: <span id="ram-arc">--</span></span>
-                    </div>
-                </div>
-            </template>
-
-            <!-- NETWORK -->
-            <template id="network-card-template">
-                <div class="card" id="network-card">
-                    <div class="card-header">
-                        <h2>Network</h2>
-                        <span id="network-status"></span>
-                    </div>
-                    <div class="network-rows">
-                        <div class="network-row">
-                            <span class="network-label">▼ RX</span>
-                            <span class="network-value" id="network-rx">--</span>
-                        </div>
-                        <div class="network-row">
-                            <span class="network-label">▲ TX</span>
-                            <span class="network-value" id="network-tx">--</span>
-                        </div>
-                        <div class="network-row">
-                            <span class="network-label">Speed</span>
-                            <span class="network-value" id="network-speed">--</span>
-                        </div>
-                    </div>
-                </div>
-            </template>
-
-            <!-- HDD -->
-            <template id="disks-card-template">
-                <div class="card" id="disks-card">
-                    <div class="card-header">
-                        <h2>Disks</h2>
-                        <span id="disks-count"></span>
-                    </div>
-                    <div class="disks-grid" id="disks-grid"></div>
-                </div>
-            </template>
-            <template id="disk-item-template">
-                <div class="disk-item">
-                    <div class="disk-item-header">
-                        <div class="disk-item-left">
-                            <span class="disk-name"></span>
-                            <span class="disk-model"></span>
-                        </div>
-                        <div class="disk-item-right">
-                            <span class="disk-temp"></span>
-                            <span class="disk-type"></span>
-                        </div>
-                    </div>
-                    <div class="bar-wrap">
-                        <div class="bar-fill disk-bar"></div> 
-                    </div>
-                    <div class="disk-usage">
-                        <span class="disk-allocated"></span>
-                        <span class="disk-size"></span>
-                    </div>
-                </div>
-            </template>
-
-            <div class="cards" id="cards"></div>
-        </div>
-    </div>
-
+    <div class="sparkline-tooltip" id="sparkline-tooltip"></div>
     <div class="logo-tooltip" id="logo-tooltip"></div>
+
     <script src="/js/header.js"></script>
-    <script src="/js/settings.js"></script>
     <script src="/js/format.js"></script>
-    <script src="/js/widgets/cpu-widget.js"></script>
-    <script src="/js/widgets/ram-widget.js"></script>
-    <script src="/js/widgets/network-widget.js"></script>
-    <script src="/js/widgets/disks-widget.js"></script>
+    <script src="/js/apex.js"></script>
+    <script src="/js/widgets/topology-widget.js"></script>
+    <script src="/js/widgets/services-widget.js"></script>
+    <script src="/js/widgets/alerts-widget.js"></script>
+    <script src="/js/widgets/gpu-widget.js"></script>
+    <script src="/js/overview.js"></script>
     <script src="/js/app.js"></script>
 </body>
 </html>

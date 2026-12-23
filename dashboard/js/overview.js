@@ -3,7 +3,7 @@
  *
  * Handles data processing for the main overview page.
  * Receives realtime data from app.js and calls
- * rendering functions from new-apex.js.
+ * rendering functions from apex.js.
  * 
  */
 
